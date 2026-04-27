@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Role {
+  id    Int       @id @default(autoincrement())
+  name  String    @unique
+  users AppUser[]
+
+  @@map("role")
+}
+
+model AppUser {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  lastName     String        @map("last_name")
+  firstName    String        @map("first_name")
+  roleId       Int           @map("role_id")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  role         Role          @relation(fields: [roleId], references: [id])
+  coach        Coach?
+  reservations Reservation[]
+
+  @@map("app_user")
+}
+
+model Coach {
+  id        Int       @id @default(autoincrement())
+  appUserId Int       @unique @map("app_user_id")
+  specialty String
+  appUser   AppUser   @relation(fields: [appUserId], references: [id], onDelete: Cascade)
+  sessions  Session[]
+
+  @@map("coach")
+}
+
+model Session {
+  id              Int           @id @default(autoincrement())
+  title           String
+  description     String?
+  dateTime        DateTime      @map("date_time")
+  duration        Int
+  maxParticipants Int           @map("max_participants")
+  coachId         Int           @map("coach_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  coach           Coach         @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  reservations    Reservation[]
+
+  @@map("session")
+}
+
+model Reservation {
+  id        Int      @id @default(autoincrement())
+  appUserId Int      @map("app_user_id")
+  sessionId Int      @map("session_id")
+  status    String   @default("CONFIRMED")
+  createdAt DateTime @default(now()) @map("created_at")
+  appUser   AppUser  @relation(fields: [appUserId], references: [id], onDelete: Cascade)
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([appUserId, sessionId])
+  @@map("reservation")
+}
