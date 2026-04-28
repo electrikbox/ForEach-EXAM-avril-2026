@@ -23,7 +23,6 @@ export interface RegisterRequest {
 }
 
 export interface LoginResponse {
-  token: string;
   user: AuthUser;
 }
 
@@ -45,5 +44,46 @@ export interface AuthState {
 
 export interface ProtectedRouteProps {
   roles?: Role[];
+}
+
+export interface Session {
+  id: number;
+  title: string;
+  description?: string;
+  dateTime: string;
+  duration: number;
+  maxParticipants: number;
+  currentParticipants: number;
+  coachId: number;
+  createdAt: string;
+  coach: {
+    id: number;
+    specialty: string;
+    appUser: { firstName: string; lastName: string };
+  };
+}
+
+export interface CreateSessionRequest {
+  title: string;
+  description?: string;
+  dateTime: string;
+  duration: number;
+  maxParticipants: number;
+}
+
+export interface Reservation {
+  id: number;
+  appUserId: number;
+  sessionId: number;
+  status: "CONFIRMED" | "CANCELLED";
+  createdAt: string;
+  session: Session;
+}
+
+export interface Participant {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
 }
 
