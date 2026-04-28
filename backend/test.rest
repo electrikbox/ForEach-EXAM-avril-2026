@@ -1,0 +1,64 @@
+@token=<token>
+
+### Register - nouveau client
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@mail.fr",
+  "password": "password123",
+  "firstName": "Test",
+  "lastName": "User"
+}
+
+### Login - client
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@mail.fr",
+  "password": "password123"
+}
+
+### Login - admin
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@sportify.fr",
+  "password": "password123"
+}
+
+### Login - coach
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "marie.dupont@sportify.fr",
+  "password": "password123"
+}
+
+### ============================================
+### USERS (Admin only) - remplacer <TOKEN> par le token admin
+### ============================================
+
+### Liste des utilisateurs
+GET http://localhost:3000/api/users
+Authorization: Bearer {{token}}
+
+### Détail d'un utilisateur
+GET http://localhost:3000/api/users/1
+Authorization: Bearer {{token}}
+
+### Modifier un utilisateur
+PUT http://localhost:3000/api/users/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Marie-Anne"
+}
+
+### Supprimer un utilisateur
+DELETE http://localhost:3000/api/users/99
+Authorization: Bearer {{token}}
