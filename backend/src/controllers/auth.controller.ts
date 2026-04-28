@@ -50,8 +50,48 @@ export async function login(req: Request, res: Response) {
 
   try {
     const result = await authService.login(email, password);
+
+    res.cookie("accessToken", result.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
     res.json(result);
   } catch (error: any) {
     res.status(401).json({ message: error.message });
   }
+}
+
+/**
+ * Récupère les infos de l'utilisateur connecté via le cookie JWT.
+ * Nécessite que le middleware auth ait décodé le token dans req.user.
+ * @param req - Requête Express avec req.user rempli par le middleware
+ * @param res - Réponse Express
+ * @returns 200 avec les infos utilisateur, ou 404 si introuvable
+ */
+export async function getMe(req: Request, res: Response) {
+  try {
+    const user = await authService.me(req.user!.userId);
+    res.json(user);
+  } catch {
+    res.status(404).json({ message: "Utilisateur introuvable" });
+  }
+}
+
+/**
+ * Gère la déconnexion d'un utilisateur.
+ * Supprime le cookie httpOnly contenant le token JWT.
+ * @param _req - Requête Express (non utilisée)
+ * @param res - Réponse Express
+ * @returns 200 avec message de confirmation
+ */
+export function logout(_req: Request, res: Response) {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+  res.json({ message: "Déconnexion réussie" });
 }

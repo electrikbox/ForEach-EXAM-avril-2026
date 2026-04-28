@@ -73,3 +73,27 @@ export async function login(email: string, password: string) {
     },
   };
 }
+
+/**
+ * Récupère les infos de l'utilisateur connecté à partir de son ID.
+ * Utilisé par le endpoint /me pour restaurer la session.
+ * @param userId - ID de l'utilisateur (extrait du JWT)
+ * @returns Les infos utilisateur avec son rôle et coachId
+ */
+export async function me(userId: number) {
+  const user = await prisma.appUser.findUnique({
+    where: { id: userId },
+    include: { role: true, coach: true },
+  });
+
+  if (!user) throw new Error("Utilisateur introuvable");
+
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role.name,
+    coachId: user.coach?.id,
+  };
+}

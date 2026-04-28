@@ -1,25 +1,22 @@
 import { create } from "zustand";
+import { logoutRequest } from "../api/auth.api";
 import type { AuthState } from "../types";
 
 /**
  * Store Zustand pour l'authentification.
- * Persiste le token et les infos utilisateur dans le localStorage.
- * Fournit setAuth (login) et logout pour gérer la session.
+ * Le token JWT est géré par un cookie httpOnly (invisible côté JS).
+ * Les infos utilisateur sont stockées uniquement en mémoire (Zustand).
  */
 export const useAuthStore = create<AuthState>((set) => ({
-  token: localStorage.getItem("token"),
-  user: JSON.parse(localStorage.getItem("user") || "null"),
-  isAuthenticated: !!localStorage.getItem("token"),
+  user: null,
+  isAuthenticated: false,
 
-  setAuth: (token, user) => {
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
-    set({ token, user, isAuthenticated: true });
+  setAuth: (user) => {
+    set({ user, isAuthenticated: true });
   },
 
-  logout: () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    set({ token: null, user: null, isAuthenticated: false });
+  logout: async () => {
+    await logoutRequest();
+    set({ user: null, isAuthenticated: false });
   },
 }));

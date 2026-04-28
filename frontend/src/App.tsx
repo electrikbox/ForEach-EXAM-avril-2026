@@ -9,8 +9,19 @@ import MyReservationsPage from "./pages/MyReservationsPage";
 import CoachPlanningPage from "./pages/CoachPlanningPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminSessionsPage from "./pages/AdminSessionsPage";
+import { useAuth } from "./composables/useAuth";
 
 function AppRoutes() {
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <Routes>
       {/* Routes publiques */}

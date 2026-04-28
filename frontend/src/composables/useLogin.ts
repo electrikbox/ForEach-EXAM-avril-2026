@@ -15,8 +15,8 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: (data: LoginRequest) => loginRequest(data),
-    onSuccess: ({ token, user }) => {
-      setAuth(token, user);
+    onSuccess: ({ user }) => {
+      setAuth(user);
 
       switch (user.role) {
         case "ADMIN":

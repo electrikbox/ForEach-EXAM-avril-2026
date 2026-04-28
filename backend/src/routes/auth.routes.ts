@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller";
+import { authMiddleware } from "../middlewares/auth.middleware";
 
 const router = Router();
 
@@ -63,5 +64,33 @@ router.post("/register", authController.register);
  *         description: Identifiants invalides
  */
 router.post("/login", authController.login);
+
+/**
+ * @swagger
+ * /api/auth/me:
+ *   get:
+ *     summary: Récupère les infos de l'utilisateur connecté
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Infos utilisateur
+ *       401:
+ *         description: Non authentifié
+ */
+router.get("/me", authMiddleware, authController.getMe);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Déconnexion (supprime le cookie JWT)
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Déconnexion réussie
+ */
+router.post("/logout", authController.logout);
 
 export default router;
