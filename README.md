@@ -94,6 +94,36 @@ npm run dev
 - **US-9** : En tant qu'administrateur, je veux gérer les utilisateurs afin de piloter l'activité
 - **US-10** : En tant qu'administrateur, je veux voir toutes les séances afin de superviser l'activité
 
+### Maquettes (wireframes)
+
+#### Pages publiques
+
+| Login | Register |
+|-------|----------|
+| ![Login](images/wireframes/wireframe-01.png) | ![Register](images/wireframes/wireframe-02.png) |
+
+#### Vue Client
+
+| Liste des séances | Mes réservations |
+|-------------------|------------------|
+| ![Séances](images/wireframes/wireframe-03.png) | ![Réservations](images/wireframes/wireframe-04.png) |
+
+#### Vue Coach
+
+| Mon planning | Créer une séance | Participants |
+|-------------|------------------|--------------|
+| ![Planning](images/wireframes/wireframe-05.png) | ![Création](images/wireframes/wireframe-06.png) | ![Participants](images/wireframes/wireframe-07.png) |
+
+#### Vue Admin
+
+| Gestion utilisateurs | Supervision séances |
+|---------------------|---------------------|
+| ![Users](images/wireframes/wireframe-08.png) | ![Sessions](images/wireframes/wireframe-09.png) |
+
+#### Navbar (variantes par rôle)
+
+![Navbar](images/wireframes/wireframe-10.png)
+
 ### Règles de gestion
 
 | # | Règle |
