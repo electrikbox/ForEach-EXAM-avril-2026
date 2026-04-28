@@ -1,12 +1,47 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import HomePage from './pages/Home';
-
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Layout from "./components/Layout";
+import GuestRoute from "./components/GuestRoute";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import SessionListPage from "./pages/SessionListPage";
+import MyReservationsPage from "./pages/MyReservationsPage";
+import CoachPlanningPage from "./pages/CoachPlanningPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminSessionsPage from "./pages/AdminSessionsPage";
 
 function AppRoutes() {
   return (
     <Routes>
-        {/* Public */}
-        <Route path="/home" element={<HomePage />} />
+      {/* Routes publiques */}
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      {/* Routes protégées avec Layout */}
+      <Route element={<Layout />}>
+        {/* Client */}
+        <Route element={<ProtectedRoute roles={["CLIENT"]} />}>
+          <Route path="/sessions" element={<SessionListPage />} />
+          <Route path="/my-reservations" element={<MyReservationsPage />} />
+        </Route>
+
+        {/* Coach */}
+        <Route element={<ProtectedRoute roles={["COACH"]} />}>
+          <Route path="/coach/planning" element={<CoachPlanningPage />} />
+        </Route>
+
+        {/* Admin */}
+        <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/sessions" element={<AdminSessionsPage />} />
+        </Route>
+      </Route>
+
+      {/* Redirections */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }
