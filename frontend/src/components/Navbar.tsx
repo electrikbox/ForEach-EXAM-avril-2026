@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/auth.store";
+import Logo from "./Logo";
 
 /**
  * Barre de navigation principale.
@@ -25,13 +26,8 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-dark-100">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white font-heading font-bold text-sm">
-            S
-          </div>
-          <span className="font-heading font-semibold text-dark-800">
-            Sportify Pro
-          </span>
+        <div className="flex items-center gap-3">
+          <Logo fontSize={22} />
           {user?.role === "ADMIN" && (
             <span className="bg-purple-100 text-purple-700 text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded">
               Admin

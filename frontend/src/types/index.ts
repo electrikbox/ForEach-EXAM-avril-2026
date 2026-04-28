@@ -46,3 +46,4 @@ export interface AuthState {
 export interface ProtectedRouteProps {
   roles?: Role[];
 }
+
