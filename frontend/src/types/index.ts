@@ -38,6 +38,7 @@ export interface AuthUser {
 export interface AuthState {
   user: AuthUser | null;
   isAuthenticated: boolean;
+  hasLoggedOut: boolean;
   setAuth: (user: AuthUser) => void;
   logout: () => void;
 }

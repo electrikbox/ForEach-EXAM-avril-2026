@@ -1,15 +1,31 @@
+import { useMemo } from "react";
 import { useMyReservations, useCancelReservation } from "../composables/useReservations";
 import { formatDate } from "../utils/date";
 
+/**
+ * Page "Mes réservations" du client.
+ * Affiche uniquement les réservations confirmées.
+ * @returns La page avec la liste des réservations confirmées
+ */
 export default function MyReservationsPage() {
   const { data: reservations, isLoading } = useMyReservations();
   const cancel = useCancelReservation();
 
+  const confirmed = useMemo(() => {
+    if (!reservations) return [];
+    return reservations.filter((r) => r.status === "CONFIRMED");
+  }, [reservations]);
+
   return (
     <div>
-      <h1 className="text-2xl font-heading font-bold text-dark-800 mb-6">
-        Mes réservations
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-heading font-bold text-dark-800">
+          Mes réservations
+        </h1>
+        <span className="text-sm text-dark-400">
+          {confirmed.length} réservation{confirmed.length > 1 ? "s" : ""}
+        </span>
+      </div>
 
       {isLoading && (
         <div className="flex justify-center py-12">
@@ -18,7 +34,7 @@ export default function MyReservationsPage() {
       )}
 
       <div className="space-y-3">
-        {reservations?.map((r) => (
+        {confirmed.map((r) => (
           <div key={r.id} className="card-lift p-4 flex items-center justify-between">
             <div>
               <h3 className="font-heading font-semibold text-dark-800">{r.session.title}</h3>
@@ -29,27 +45,25 @@ export default function MyReservationsPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              {r.status === "CONFIRMED" ? (
-                <>
-                  <span className="badge-confirmed">Confirmée</span>
-                  <button
-                    onClick={() => cancel.mutate(r.id)}
-                    disabled={cancel.isPending}
-                    className="text-sm text-dark-400 hover:text-danger transition-colors cursor-pointer"
-                  >
-                    Annuler
-                  </button>
-                </>
-              ) : (
-                <span className="badge-cancelled">Annulée</span>
-              )}
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200">
+                Confirmée
+              </span>
+              <button
+                onClick={() => cancel.mutate(r.id)}
+                disabled={cancel.isPending}
+                className="text-sm text-dark-400 hover:text-danger transition-colors cursor-pointer"
+              >
+                Annuler
+              </button>
             </div>
           </div>
         ))}
       </div>
 
-      {reservations?.length === 0 && (
-        <p className="text-center text-dark-400 py-12">Aucune réservation</p>
+      {!isLoading && confirmed.length === 0 && (
+        <p className="text-center text-dark-400 py-12">
+          Aucune réservation
+        </p>
       )}
     </div>
   );
