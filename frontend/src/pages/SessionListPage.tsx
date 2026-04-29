@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { useSeances } from "../composables/useSeances";
+import { useMyReservations } from "../composables/useReservations";
 import SessionCard from "../components/SessionCard";
+import SessionDetailModal from "../components/SessionDetailModal";
+import type { Session } from "../types";
 
 export default function SessionListPage() {
   const { data: sessions, isLoading } = useSeances();
+  const { data: reservations } = useMyReservations();
+  const [detail, setDetail] = useState<Session | null>(null);
 
   return (
     <div>
@@ -18,13 +24,20 @@ export default function SessionListPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sessions?.map((session) => (
-          <SessionCard key={session.id} session={session} />
+          <SessionCard
+            key={session.id}
+            session={session}
+            reservations={reservations}
+            onDetail={setDetail}
+          />
         ))}
       </div>
 
       {sessions?.length === 0 && (
         <p className="text-center text-dark-400 py-12">Aucune séance disponible</p>
       )}
+
+      {detail && <SessionDetailModal session={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }
