@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
 import { useUsers, useUpdateUser, useDeleteUser } from "../composables/useUsers";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function AdminUsersPage() {
   const { data: users, isLoading, isError } = useUsers();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
 
   const roleBadge = (role: string) => {
     const styles: Record<string, string> = {
@@ -17,14 +19,13 @@ export default function AdminUsersPage() {
     return `text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${styles[role] || ""}`;
   };
 
-  const handleRoleChange = (userId: number, newRoleId: number) => {
-    updateUser.mutate({ id: userId, data: { roleId: newRoleId } });
+  const handleRoleChange = (userId: number, roleName: string) => {
+    updateUser.mutate({ id: userId, data: { roleName } });
   };
 
-  const handleDelete = (userId: number, name: string) => {
-    if (confirm(`Supprimer ${name} ?`)) {
-      deleteUser.mutate(userId);
-    }
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteUser.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
   };
 
   const filtered = users?.filter(
@@ -94,14 +95,7 @@ export default function AdminUsersPage() {
                   <div className="flex items-center justify-end gap-2">
                     <select
                       value={user.role.name}
-                      onChange={(e) => {
-                        const roleMap: Record<string, number> = {
-                          ADMIN: 1,
-                          COACH: 2,
-                          CLIENT: 3,
-                        };
-                        handleRoleChange(user.id, roleMap[e.target.value]);
-                      }}
+                      onChange={(e) => handleRoleChange(user.id, e.target.value)}
                       className="text-xs border border-dark-200 rounded-sm px-2 py-1 outline-none focus:ring-2 focus:ring-brand-500/30"
                     >
                       <option value="CLIENT">Client</option>
@@ -110,7 +104,7 @@ export default function AdminUsersPage() {
                     </select>
                     <button
                       onClick={() =>
-                        handleDelete(user.id, `${user.firstName} ${user.lastName}`)
+                        setDeleteTarget({ id: user.id, name: `${user.firstName} ${user.lastName}` })
                       }
                       className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-danger hover:text-danger hover:bg-red-50 transition-colors cursor-pointer"
                     >
@@ -129,6 +123,15 @@ export default function AdminUsersPage() {
           </p>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+        title="Supprimer l'utilisateur"
+        description={`Êtes-vous sûr de vouloir supprimer ${deleteTarget?.name} ? Cette action est irréversible.`}
+        isPending={deleteUser.isPending}
+      />
     </div>
   );
 }

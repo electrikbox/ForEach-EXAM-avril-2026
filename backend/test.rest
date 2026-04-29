@@ -1,4 +1,6 @@
-@token=<token>
+### ============================================
+### AUTH
+### ============================================
 
 ### Register - nouveau client
 POST http://localhost:3000/api/auth/register
@@ -11,15 +13,6 @@ Content-Type: application/json
   "lastName": "User"
 }
 
-### Login - client
-POST http://localhost:3000/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "test@mail.fr",
-  "password": "password123"
-}
-
 ### Login - admin
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
@@ -29,7 +22,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### Login - coach
+### Login - coach (Marie Dupont)
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -38,21 +31,33 @@ Content-Type: application/json
   "password": "password123"
 }
 
+### Login - client (Sophie Martin)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "sophie.martin@mail.fr",
+  "password": "password123"
+}
+
+### Me - infos utilisateur connecté
+GET http://localhost:3000/api/auth/me
+
+### Logout
+POST http://localhost:3000/api/auth/logout
+
 ### ============================================
-### USERS (Admin only) - remplacer <TOKEN> par le token admin
+### USERS (se login en admin d'abord)
 ### ============================================
 
 ### Liste des utilisateurs
 GET http://localhost:3000/api/users
-Authorization: Bearer {{token}}
 
 ### Détail d'un utilisateur
 GET http://localhost:3000/api/users/1
-Authorization: Bearer {{token}}
 
 ### Modifier un utilisateur
 PUT http://localhost:3000/api/users/2
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -61,4 +66,60 @@ Content-Type: application/json
 
 ### Supprimer un utilisateur
 DELETE http://localhost:3000/api/users/99
-Authorization: Bearer {{token}}
+
+### ============================================
+### SÉANCES (se login en coach d'abord)
+### ============================================
+
+### Liste de toutes les séances
+GET http://localhost:3000/api/seances
+
+### Détail d'une séance
+GET http://localhost:3000/api/seances/1
+
+### Mes séances (coach uniquement)
+GET http://localhost:3000/api/seances/me
+
+### Participants d'une séance (coach propriétaire)
+GET http://localhost:3000/api/seances/1/participants
+
+### Créer une séance (coach)
+POST http://localhost:3000/api/seances
+Content-Type: application/json
+
+{
+  "title": "Yoga du soir",
+  "description": "Séance relaxante en fin de journée",
+  "dateTime": "2026-05-15T19:00:00Z",
+  "duration": 60,
+  "maxParticipants": 8
+}
+
+### Modifier une séance (coach propriétaire)
+PUT http://localhost:3000/api/seances/1
+Content-Type: application/json
+
+{
+  "title": "Yoga matinal — édition spéciale"
+}
+
+### Supprimer une séance (coach propriétaire ou admin)
+DELETE http://localhost:3000/api/seances/99
+
+### ============================================
+### RÉSERVATIONS (se login en client d'abord)
+### ============================================
+
+### Réserver une séance
+POST http://localhost:3000/api/reservations
+Content-Type: application/json
+
+{
+  "seanceId": 1
+}
+
+### Mes réservations
+GET http://localhost:3000/api/reservations
+
+### Annuler une réservation
+PATCH http://localhost:3000/api/reservations/1/cancel

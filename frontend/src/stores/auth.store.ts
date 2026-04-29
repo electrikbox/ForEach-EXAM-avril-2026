@@ -10,13 +10,14 @@ import type { AuthState } from "../types";
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
+  hasLoggedOut: false,
 
   setAuth: (user) => {
-    set({ user, isAuthenticated: true });
+    set({ user, isAuthenticated: true, hasLoggedOut: false });
   },
 
-  logout: async () => {
-    await logoutRequest();
-    set({ user: null, isAuthenticated: false });
+  logout: () => {
+    set({ user: null, isAuthenticated: false, hasLoggedOut: true });
+    logoutRequest().catch(() => {});
   },
 }));

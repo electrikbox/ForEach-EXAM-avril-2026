@@ -58,7 +58,7 @@ export async function login(req: Request, res: Response) {
       maxAge: 24 * 60 * 60 * 1000,
     });
 
-    res.json(result);
+    res.json({ user: result.user });
   } catch (error: any) {
     res.status(401).json({ message: error.message });
   }

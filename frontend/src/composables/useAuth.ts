@@ -1,23 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { fetchMe } from "../api/auth.api";
 import { useAuthStore } from "../stores/auth.store";
-import { useEffect } from "react";
 
 /**
  * Composable pour restaurer la session au chargement de l'app.
- * Appelle GET /auth/me pour vérifier si le cookie JWT est valide.
- * Met à jour le store Zustand avec les infos utilisateur.
- * @returns isLoading — true tant que la vérification est en cours
+ * Appelle GET /auth/me une seule fois pour vérifier si le cookie JWT est valide.
+ * Ne relance pas après un logout grâce au flag hasLoggedOut du store.
+ * @returns isLoading — true tant que la vérification initiale est en cours
  */
 export function useAuth() {
-  const { setAuth, isAuthenticated } = useAuthStore();
+  const { setAuth, isAuthenticated, hasLoggedOut } = useAuthStore();
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: fetchMe,
     retry: false,
     staleTime: Infinity,
-    enabled: !isAuthenticated,
+    enabled: !isAuthenticated && !hasLoggedOut,
   });
 
   useEffect(() => {
@@ -26,6 +26,5 @@ export function useAuth() {
     }
   }, [data, setAuth]);
 
-  const syncing = !!data && !isAuthenticated;
-  return { isLoading: (!isAuthenticated && isLoading) || syncing, isError };
+  return { isLoading: !isAuthenticated && !hasLoggedOut && isLoading };
 }
