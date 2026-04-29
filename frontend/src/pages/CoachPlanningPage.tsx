@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { useMySeances, useDeleteSeance } from "../composables/useSeances";
 import { formatDate } from "../utils/date";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import CreateSessionForm from "../components/CreateSessionForm";
 import ParticipantsModal from "../components/ParticipantsModal";
+import ConfirmDialog from "../components/ConfirmDialog";
 import type { Session } from "../types";
 
 export default function CoachPlanningPage() {
   const { data: sessions, isLoading } = useMySeances();
   const deleteSeance = useDeleteSeance();
   const [showCreate, setShowCreate] = useState(false);
+  const [editTarget, setEditTarget] = useState<Session | null>(null);
   const [viewParticipants, setViewParticipants] = useState<Session | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Session | null>(null);
 
   return (
     <div>
@@ -44,10 +48,16 @@ export default function CoachPlanningPage() {
                 Participants
               </button>
               <button
-                onClick={() => deleteSeance.mutate(s.id)}
-                className="text-sm text-dark-400 hover:text-danger transition-colors cursor-pointer"
+                onClick={() => setEditTarget(s)}
+                className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-brand-500 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer"
               >
-                Supprimer
+                <FiEdit2 size={14} />
+              </button>
+              <button
+                onClick={() => setDeleteTarget(s)}
+                className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-danger hover:text-danger hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <FiTrash2 size={14} />
               </button>
             </div>
           </div>
@@ -59,7 +69,19 @@ export default function CoachPlanningPage() {
       )}
 
       {showCreate && <CreateSessionForm onClose={() => setShowCreate(false)} />}
+      {editTarget && <CreateSessionForm session={editTarget} onClose={() => setEditTarget(null)} />}
       {viewParticipants && <ParticipantsModal session={viewParticipants} onClose={() => setViewParticipants(null)} />}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onConfirm={() => {
+          if (deleteTarget) deleteSeance.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+        }}
+        onCancel={() => setDeleteTarget(null)}
+        title="Supprimer la séance"
+        description={`Êtes-vous sûr de vouloir supprimer « ${deleteTarget?.title} » ?`}
+        isPending={deleteSeance.isPending}
+      />
     </div>
   );
 }

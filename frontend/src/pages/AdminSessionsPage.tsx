@@ -2,11 +2,18 @@ import { useState } from "react";
 import { useSeances, useDeleteSeance } from "../composables/useSeances";
 import { formatDate } from "../utils/date";
 import { FiTrash2 } from "react-icons/fi";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function AdminSessionsPage() {
   const { data: sessions, isLoading } = useSeances();
   const deleteSeance = useDeleteSeance();
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; title: string } | null>(null);
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteSeance.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+  };
 
   const filtered = sessions?.filter((s) =>
     s.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -67,7 +74,7 @@ export default function AdminSessionsPage() {
                 </td>
                 <td className="px-4 py-3 text-right">
                   <button
-                    onClick={() => deleteSeance.mutate(s.id)}
+                    onClick={() => setDeleteTarget({ id: s.id, title: s.title })}
                     className="text-dark-300 hover:text-danger transition-colors cursor-pointer p-1 rounded-sm"
                   >
                     <FiTrash2 size={16} />
@@ -82,6 +89,15 @@ export default function AdminSessionsPage() {
       {filtered?.length === 0 && (
         <p className="text-center text-dark-400 py-8">Aucune séance trouvée</p>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+        title="Supprimer la séance"
+        description={`Êtes-vous sûr de vouloir supprimer « ${deleteTarget?.title} » ? Les réservations associées seront également supprimées.`}
+        isPending={deleteSeance.isPending}
+      />
     </div>
   );
 }
