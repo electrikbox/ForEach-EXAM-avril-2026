@@ -8,8 +8,8 @@ const PAGE_SIZE = 15;
 
 /**
  * Page admin de supervision des séances avec recherche et pagination.
- * La recherche filtre côté client, la pagination découpe le résultat filtré.
- * @returns La page avec le tableau paginé des séances
+ * Tableau sur desktop, cartes empilées sur mobile.
+ * @returns La page avec la liste paginée des séances
  */
 export default function AdminSessionsPage() {
   const { data: sessions = [], isLoading } = useAllSeances();
@@ -45,7 +45,7 @@ export default function AdminSessionsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <h1 className="text-2xl font-heading font-bold text-dark-800">Supervision des séances</h1>
         <span className="text-sm text-dark-400">{filtered.length} séance{filtered.length > 1 ? "s" : ""}</span>
       </div>
@@ -64,7 +64,8 @@ export default function AdminSessionsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-dark-100 overflow-hidden">
+      {/* Desktop : tableau */}
+      <div className="hidden sm:block bg-white rounded-xl border border-dark-100 overflow-hidden">
         <table className="w-full text-sm table-fixed">
           <thead>
             <tr className="border-b border-dark-100 bg-dark-50/50">
@@ -108,6 +109,38 @@ export default function AdminSessionsPage() {
         </table>
       </div>
 
+      {/* Mobile : cartes */}
+      <div className="sm:hidden space-y-3">
+        {paginated.map((s) => (
+          <div key={s.id} className="bg-white rounded-xl border border-dark-100 p-4">
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <h3 className="font-heading font-semibold text-dark-800">{s.title}</h3>
+                <p className="text-sm text-dark-400">
+                  {s.coach.appUser.firstName} {s.coach.appUser.lastName} · {s.duration} min
+                </p>
+              </div>
+              <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${
+                s.currentParticipants >= s.maxParticipants
+                  ? "bg-red-50 text-red-600 border border-red-200"
+                  : "bg-green-50 text-green-600 border border-green-200"
+              }`}>
+                {s.currentParticipants}/{s.maxParticipants}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-dark-400">{formatDate(s.dateTime)}</p>
+              <button
+                onClick={() => setDeleteTarget({ id: s.id, title: s.title })}
+                className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-danger hover:text-danger hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <FiTrash2 size={16} />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
       {filtered.length === 0 && !isLoading && (
         <p className="text-center text-dark-400 py-8">Aucune séance trouvée</p>
       )}
@@ -121,7 +154,6 @@ export default function AdminSessionsPage() {
           >
             Précédent
           </button>
-
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
             <button
               key={p}
@@ -135,7 +167,6 @@ export default function AdminSessionsPage() {
               {p}
             </button>
           ))}
-
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
