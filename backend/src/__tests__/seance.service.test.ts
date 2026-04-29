@@ -20,19 +20,41 @@ const baseSession: Session = {
 
 describe("Seance Service", () => {
   describe("findAll", () => {
-    it("devrait retourner toutes les séances avec currentParticipants", async () => {
+    it("devrait retourner les séances paginées avec currentParticipants", async () => {
       const session: SessionWithCount = {
         ...baseSession,
         coach: { appUser: { firstName: "Marie", lastName: "Coach" } },
         _count: { reservations: 3 },
       };
       prismaMock.session.findMany.mockResolvedValue([session]);
+      prismaMock.session.count.mockResolvedValue(1);
 
       const result = await seanceService.findAll();
 
-      expect(result).toHaveLength(1);
-      expect(result[0].currentParticipants).toBe(3);
-      expect(result[0]._count).toBeUndefined();
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0].currentParticipants).toBe(3);
+      expect(result.data[0]._count).toBeUndefined();
+      expect(result.page).toBe(1);
+      expect(result.totalPages).toBe(1);
+      expect(result.total).toBe(1);
+    });
+
+    it("devrait retourner la bonne page avec totalPages correct", async () => {
+      const sessions = Array.from({ length: 6 }, (_, i) => ({
+        ...baseSession,
+        id: i + 1,
+        coach: { appUser: { firstName: "Marie", lastName: "Coach" } },
+        _count: { reservations: 0 },
+      }));
+      prismaMock.session.findMany.mockResolvedValue(sessions);
+      prismaMock.session.count.mockResolvedValue(15);
+
+      const result = await seanceService.findAll(2, 6);
+
+      expect(result.data).toHaveLength(6);
+      expect(result.page).toBe(2);
+      expect(result.totalPages).toBe(3);
+      expect(result.total).toBe(15);
     });
   });
 

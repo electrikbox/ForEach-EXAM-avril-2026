@@ -1,13 +1,21 @@
-import { useState } from "react";
-import { useSeances, useDeleteSeance } from "../composables/useSeances";
+import { useState, useMemo } from "react";
+import { useAllSeances, useDeleteSeance } from "../composables/useSeances";
 import { formatDate } from "../utils/date";
 import { FiTrash2 } from "react-icons/fi";
 import ConfirmDialog from "../components/ConfirmDialog";
 
+const PAGE_SIZE = 15;
+
+/**
+ * Page admin de supervision des séances avec recherche et pagination.
+ * La recherche filtre côté client, la pagination découpe le résultat filtré.
+ * @returns La page avec le tableau paginé des séances
+ */
 export default function AdminSessionsPage() {
-  const { data: sessions, isLoading } = useSeances();
+  const { data: sessions = [], isLoading } = useAllSeances();
   const deleteSeance = useDeleteSeance();
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; title: string } | null>(null);
 
   const handleDelete = () => {
@@ -15,24 +23,38 @@ export default function AdminSessionsPage() {
     deleteSeance.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
   };
 
-  const filtered = sessions?.filter((s) =>
-    s.title.toLowerCase().includes(search.toLowerCase()) ||
-    s.coach.appUser.lastName.toLowerCase().includes(search.toLowerCase()) ||
-    s.coach.appUser.firstName.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() =>
+    sessions.filter((s) =>
+      s.title.toLowerCase().includes(search.toLowerCase()) ||
+      s.coach.appUser.lastName.toLowerCase().includes(search.toLowerCase()) ||
+      s.coach.appUser.firstName.toLowerCase().includes(search.toLowerCase())
+    ),
+  [sessions, search]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  /**
+   * Met à jour la recherche et réinitialise la pagination.
+   * @param value - Le texte de recherche
+   */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-heading font-bold text-dark-800">Supervision des séances</h1>
-        <span className="text-sm text-dark-400">{sessions?.length ?? 0} séances</span>
+        <span className="text-sm text-dark-400">{filtered.length} séance{filtered.length > 1 ? "s" : ""}</span>
       </div>
 
       <input
         type="text"
         placeholder="Rechercher par titre ou coach..."
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => handleSearch(e.target.value)}
         className="w-full px-4 py-2.5 rounded-lg border border-dark-200 text-sm focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 outline-none mb-4"
       />
 
@@ -43,19 +65,19 @@ export default function AdminSessionsPage() {
       )}
 
       <div className="bg-white rounded-xl border border-dark-100 overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm table-fixed">
           <thead>
             <tr className="border-b border-dark-100 bg-dark-50/50">
-              <th className="text-left px-4 py-3 font-medium text-dark-500">Titre</th>
-              <th className="text-left px-4 py-3 font-medium text-dark-500">Coach</th>
-              <th className="text-left px-4 py-3 font-medium text-dark-500">Date</th>
-              <th className="text-left px-4 py-3 font-medium text-dark-500">Durée</th>
-              <th className="text-left px-4 py-3 font-medium text-dark-500">Inscrits</th>
-              <th className="px-4 py-3"></th>
+              <th className="text-left px-4 py-3 font-medium text-dark-500 w-[25%]">Titre</th>
+              <th className="text-left px-4 py-3 font-medium text-dark-500 w-[20%]">Coach</th>
+              <th className="text-left px-4 py-3 font-medium text-dark-500 w-[25%]">Date</th>
+              <th className="text-left px-4 py-3 font-medium text-dark-500 w-[10%]">Durée</th>
+              <th className="text-left px-4 py-3 font-medium text-dark-500 w-[10%]">Inscrits</th>
+              <th className="px-4 py-3 w-[10%]"></th>
             </tr>
           </thead>
           <tbody>
-            {filtered?.map((s) => (
+            {paginated.map((s) => (
               <tr key={s.id} className="border-b border-dark-50 hover:bg-dark-50/30">
                 <td className="px-4 py-3 font-medium text-dark-800">{s.title}</td>
                 <td className="px-4 py-3 text-dark-500">
@@ -86,8 +108,42 @@ export default function AdminSessionsPage() {
         </table>
       </div>
 
-      {filtered?.length === 0 && (
+      {filtered.length === 0 && !isLoading && (
         <p className="text-center text-dark-400 py-8">Aucune séance trouvée</p>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-6">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-3 py-1.5 rounded-lg border border-dark-200 text-sm text-dark-500 hover:bg-dark-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Précédent
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPage(p)}
+              className={`w-8 h-8 rounded-lg text-sm font-medium cursor-pointer ${
+                p === page
+                  ? "bg-brand-500 text-white"
+                  : "border border-dark-200 text-dark-500 hover:bg-dark-50"
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-3 py-1.5 rounded-lg border border-dark-200 text-sm text-dark-500 hover:bg-dark-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Suivant
+          </button>
+        </div>
       )}
 
       <ConfirmDialog

@@ -1,24 +1,54 @@
 import prisma from "../utils/prisma";
 
 /**
- * Récupère la liste de toutes les séances avec les infos du coach.
+ * Récupère la liste des séances avec pagination, recherche et filtres.
  * Inclut le nombre de réservations confirmées pour chaque séance.
- * @returns Tableau de séances avec coach et nombre de participants
+ * @param page - Numéro de page (1-indexed, défaut 1)
+ * @param limit - Nombre de séances par page (défaut 9)
+ * @param search - Recherche sur le titre (optionnel)
+ * @param coachId - Filtrer par coach (optionnel)
+ * @returns Objet paginé avec data, total, page, totalPages
  */
-export async function findAll() {
-  const sessions = await prisma.session.findMany({
-    include: {
-      coach: { include: { appUser: { select: { firstName: true, lastName: true } } } },
-      _count: { select: { reservations: { where: { status: "CONFIRMED" } } } },
-    },
-    orderBy: { dateTime: "asc" },
-  });
+export async function findAll(page = 1, limit = 9, search?: string, date?: string) {
+  const skip = (page - 1) * limit;
 
-  return sessions.map((s) => ({
+  const where: Record<string, unknown> = {};
+  if (search) {
+    where.title = { contains: search, mode: "insensitive" };
+  }
+  if (date) {
+    const start = new Date(date);
+    const end = new Date(date);
+    end.setDate(end.getDate() + 1);
+    where.dateTime = { gte: start, lt: end };
+  }
+
+  const [sessions, total] = await Promise.all([
+    prisma.session.findMany({
+      where,
+      skip,
+      take: limit,
+      include: {
+        coach: { include: { appUser: { select: { firstName: true, lastName: true } } } },
+        _count: { select: { reservations: { where: { status: "CONFIRMED" } } } },
+      },
+      orderBy: { dateTime: "asc" },
+    }),
+    prisma.session.count({ where }),
+  ]);
+
+  const data = sessions.map((s) => ({
     ...s,
     currentParticipants: s._count.reservations,
     _count: undefined,
   }));
+
+  return {
+    data,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit),
+  };
 }
 
 /**
