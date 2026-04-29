@@ -25,6 +25,10 @@ export default function CreateSessionForm({ onClose, session }: Readonly<Session
     return d.toISOString().slice(0, 16);
   };
 
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const minDateTime = now.toISOString().slice(0, 16);
+
   const [title, setTitle] = useState(session?.title ?? "");
   const [description, setDescription] = useState(session?.description ?? "");
   const [dateTime, setDateTime] = useState(session ? toLocalDatetime(session.dateTime) : "");
@@ -67,7 +71,7 @@ export default function CreateSessionForm({ onClose, session }: Readonly<Session
             <div>
               <label htmlFor="dateTime" className="block text-sm font-medium text-dark-600 mb-1">Date et heure</label>
               <input id="dateTime" type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)}
-                className={inputClass} required />
+                className={inputClass} min={minDateTime} required />
             </div>
             <div>
               <label htmlFor="duration" className="block text-sm font-medium text-dark-600 mb-1">Durée (min)</label>
