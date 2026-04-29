@@ -2,10 +2,11 @@ import prisma from "../utils/prisma";
 
 /**
  * Crée une réservation pour un client sur une séance.
+ * Si une réservation annulée existe déjà, la repasse en CONFIRMED.
  * Vérifie les règles métier : séance future, places disponibles, pas de conflit horaire.
  * @param clientId - ID de l'utilisateur (client)
  * @param sessionId - ID de la séance à réserver
- * @returns La réservation créée avec les infos de la séance
+ * @returns La réservation créée ou réactivée avec les infos de la séance
  */
 export async function create(clientId: number, sessionId: number) {
   const session = await prisma.session.findUnique({
@@ -27,6 +28,15 @@ export async function create(clientId: number, sessionId: number) {
     throw Object.assign(new Error("Séance complète"), { code: "CONFLICT" });
   }
 
+  // Vérifier si une réservation existe déjà pour ce client/séance
+  const existing = await prisma.reservation.findUnique({
+    where: { appUserId_sessionId: { appUserId: clientId, sessionId } },
+  });
+
+  if (existing?.status === "CONFIRMED") {
+    throw Object.assign(new Error("Vous avez déjà réservé cette séance"), { code: "CONFLICT" });
+  }
+
   // Vérifier conflit horaire : le client a-t-il une réservation sur le même créneau ?
   const sessionEnd = new Date(session.dateTime.getTime() + session.duration * 60000);
 
@@ -37,7 +47,6 @@ export async function create(clientId: number, sessionId: number) {
       session: {
         id: { not: sessionId },
         dateTime: { lt: sessionEnd },
-        // On vérifie que la fin de l'autre séance est après le début de celle-ci
       },
     },
     include: { session: true },
@@ -52,17 +61,28 @@ export async function create(clientId: number, sessionId: number) {
     }
   }
 
+  const includeSession = {
+    session: {
+      include: { coach: { include: { appUser: { select: { firstName: true, lastName: true } } } } },
+    },
+  };
+
+  // Si réservation annulée existante → réactiver
+  if (existing) {
+    return prisma.reservation.update({
+      where: { id: existing.id },
+      data: { status: "CONFIRMED" },
+      include: includeSession,
+    });
+  }
+
   return prisma.reservation.create({
     data: {
       appUserId: clientId,
       sessionId,
       status: "CONFIRMED",
     },
-    include: {
-      session: {
-        include: { coach: { include: { appUser: { select: { firstName: true, lastName: true } } } } },
-      },
-    },
+    include: includeSession,
   });
 }
 

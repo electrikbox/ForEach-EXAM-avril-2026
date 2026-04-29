@@ -24,8 +24,12 @@ export async function getAll(req: Request, res: Response) {
  * @returns 200 avec les séances du coach
  */
 export async function getMysessions(req: Request, res: Response) {
+  if (!req.user!.coachId) {
+    res.json([]);
+    return;
+  }
   try {
-    const sessions = await seanceService.findByCoach(req.user!.coachId!);
+    const sessions = await seanceService.findByCoach(req.user!.coachId);
     res.json(sessions);
   } catch (error: any) {
     res.status(500).json({ message: error.message });
@@ -66,10 +70,15 @@ export async function create(req: Request, res: Response) {
     return;
   }
 
+  if (!req.user!.coachId) {
+    res.status(403).json({ message: "Profil coach introuvable. Veuillez vous reconnecter." });
+    return;
+  }
+
   try {
     const session = await seanceService.create(
       { title, description, dateTime, duration, maxParticipants },
-      req.user!.coachId!
+      req.user!.coachId
     );
     res.status(201).json(session);
   } catch (error: any) {

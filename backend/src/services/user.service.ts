@@ -42,18 +42,34 @@ export async function findById(id: number) {
 
 /**
  * Met à jour un utilisateur existant.
+ * Accepte roleName pour changer le rôle (résolution de l'ID côté serveur).
  * Si un nouveau mot de passe est fourni, il est hashé avant stockage.
  * @param id - ID de l'utilisateur à modifier
- * @param data - Champs à mettre à jour (email, firstName, lastName, roleId, password)
+ * @param data - Champs à mettre à jour (email, firstName, lastName, roleName, password)
  * @returns L'utilisateur mis à jour (sans mot de passe)
  */
-export async function update(id: number, data: { email?: string; firstName?: string; lastName?: string; roleId?: number; password?: string }) {
+export async function update(id: number, data: { email?: string; firstName?: string; lastName?: string; roleName?: string; password?: string }) {
   const updateData: any = {};
 
   if (data.email) updateData.email = data.email;
   if (data.firstName) updateData.firstName = data.firstName;
   if (data.lastName) updateData.lastName = data.lastName;
-  if (data.roleId) updateData.roleId = data.roleId;
+  if (data.roleName) {
+    const role = await prisma.role.findUnique({ where: { name: data.roleName } });
+    if (!role) throw Object.assign(new Error("Rôle introuvable"), { code: "NOT_FOUND" });
+    updateData.roleId = role.id;
+
+    if (data.roleName === "COACH") {
+      // Créer le profil coach si promotion vers COACH et pas encore de profil
+      const existingCoach = await prisma.coach.findUnique({ where: { appUserId: id } });
+      if (!existingCoach) {
+        await prisma.coach.create({ data: { appUserId: id, specialty: "" } });
+      }
+    } else {
+      // Supprimer le profil coach si rétrogradation depuis COACH
+      await prisma.coach.deleteMany({ where: { appUserId: id } });
+    }
+  }
   if (data.password) updateData.password = await bcrypt.hash(data.password, 10);
 
   return prisma.appUser.update({
