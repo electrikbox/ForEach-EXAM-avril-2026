@@ -114,9 +114,23 @@ async function main() {
     { title: "Renforcement dos", description: "Exercices ciblés pour le dos et la posture", dateTime: "2026-05-08T12:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 2 },
     // Vendredi 9 mai
     { title: "Pilates intermédiaire", description: "Renforcement profond et équilibre", dateTime: "2026-05-09T10:00:00Z", duration: 50, maxParticipants: 10, coachIdx: 2 },
+    { title: "Cardio kick", description: "Mélange de cardio et de techniques de kick-boxing", dateTime: "2026-05-09T18:00:00Z", duration: 60, maxParticipants: 10, coachIdx: 3 },
     // Lundi 12 mai
     { title: "Yoga restauratif", description: "Récupération active et relaxation profonde", dateTime: "2026-05-12T08:00:00Z", duration: 60, maxParticipants: 8, coachIdx: 0 },
-    { title: "HIIT & core", description: "HIIT combiné avec renforcement abdos et gainage", dateTime: "2026-05-12T18:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 1 },
+    { title: "HIIT & core", description: "HIIT combiné avec renforcement abdos et gainage", dateTime: "2026-05-12T12:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 1 },
+    { title: "Pilates avancé", description: "Exercices exigeants pour les pratiquants confirmés", dateTime: "2026-05-12T18:00:00Z", duration: 60, maxParticipants: 8, coachIdx: 2 },
+    // Mardi 13 mai
+    { title: "Yoga flow", description: "Enchaînements dynamiques pour gagner en fluidité", dateTime: "2026-05-13T08:00:00Z", duration: 60, maxParticipants: 10, coachIdx: 0 },
+    { title: "Full body HIIT", description: "Travail complet du corps en haute intensité", dateTime: "2026-05-13T12:00:00Z", duration: 45, maxParticipants: 12, coachIdx: 1 },
+    { title: "Boxe confirmé", description: "Perfectionnement des techniques de boxe fitness", dateTime: "2026-05-13T18:00:00Z", duration: 75, maxParticipants: 8, coachIdx: 3 },
+    // Mercredi 14 mai — 2 en parallèle le matin
+    { title: "Stretching profond", description: "Étirements longs tenus pour la souplesse", dateTime: "2026-05-14T08:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 0 },
+    { title: "Renfo haut du corps", description: "Bras, épaules, pectoraux et dos", dateTime: "2026-05-14T08:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 1 },
+    { title: "Pilates & ballon", description: "Renforcement avec Swiss ball", dateTime: "2026-05-14T14:00:00Z", duration: 50, maxParticipants: 8, coachIdx: 2 },
+    { title: "Shadow boxing", description: "Travail de frappe dans le vide, endurance et cardio", dateTime: "2026-05-14T18:00:00Z", duration: 45, maxParticipants: 10, coachIdx: 3 },
+    // Jeudi 15 mai
+    { title: "Yoga yin", description: "Postures au sol tenues longtemps, relaxation profonde", dateTime: "2026-05-15T08:00:00Z", duration: 75, maxParticipants: 8, coachIdx: 0 },
+    { title: "Abdos express", description: "20 minutes ciblées sur la sangle abdominale", dateTime: "2026-05-15T12:00:00Z", duration: 20, maxParticipants: 15, coachIdx: 1 },
   ];
 
   const sessions = [];
@@ -136,13 +150,35 @@ async function main() {
 
   // Réservations — chaque client ne réserve jamais 2 séances qui se chevauchent
   //
-  // Sophie (0) réserve : Yoga matinal(0), HIIT(2), Cardio boxe(3), Stretching(5), Yoga avancé(7), Tabata(10), Pilates inter(12), Yoga restauratif(13)
-  //   → verra "Conflit horaire" sur : Pilates matinal(1), Cross-training(4), Renfo dos(11)
-  //
-  // Lucas (1) réserve : Pilates matinal(1), HIIT(2), Cross-training(4), Boxe débutant(6), Renfo dos(11), HIIT&core(14)
-  //   → verra "Conflit horaire" sur : Yoga matinal(0), Cardio boxe(3), Tabata(10)
+  // Index des séances :
+  //  0  Yoga matinal        5mai 08:00   chevauche 1
+  //  1  Pilates matinal     5mai 08:30   chevauche 0
+  //  2  HIIT intense        5mai 12:00
+  //  3  Cardio boxe         5mai 18:00   chevauche 4
+  //  4  Cross-training      5mai 18:30   chevauche 3
+  //  5  Stretching          6mai 09:00
+  //  6  Boxe débutant       6mai 14:00   (complet, max 3)
+  //  7  Yoga avancé         6mai 18:00
+  //  8  Yoga vinyasa        7mai 08:00
+  //  9  Circuit training    7mai 17:00   (complet, max 3)
+  // 10  Tabata express      8mai 12:00   chevauche 11
+  // 11  Renfo dos           8mai 12:00   chevauche 10
+  // 12  Pilates inter       9mai 10:00
+  // 13  Cardio kick         9mai 18:00
+  // 14  Yoga restauratif   12mai 08:00
+  // 15  HIIT & core        12mai 12:00
+  // 16  Pilates avancé     12mai 18:00
+  // 17  Yoga flow          13mai 08:00
+  // 18  Full body HIIT     13mai 12:00
+  // 19  Boxe confirmé      13mai 18:00
+  // 20  Stretching profond 14mai 08:00   chevauche 21
+  // 21  Renfo haut corps   14mai 08:00   chevauche 20
+  // 22  Pilates & ballon   14mai 14:00
+  // 23  Shadow boxing      14mai 18:00
+  // 24  Yoga yin           15mai 08:00
+  // 25  Abdos express      15mai 12:00
   const reservations: { clientIdx: number; sessionIdx: number; status?: string }[] = [
-    // Sophie (0) — pas de chevauchement entre ses réservations
+    // Sophie (0) — conflits visibles sur : 1, 4, 11, 21
     { clientIdx: 0, sessionIdx: 0 },
     { clientIdx: 0, sessionIdx: 2 },
     { clientIdx: 0, sessionIdx: 3 },
@@ -150,15 +186,22 @@ async function main() {
     { clientIdx: 0, sessionIdx: 7 },
     { clientIdx: 0, sessionIdx: 10 },
     { clientIdx: 0, sessionIdx: 12 },
-    { clientIdx: 0, sessionIdx: 13 },
+    { clientIdx: 0, sessionIdx: 14 },
+    { clientIdx: 0, sessionIdx: 16 },
+    { clientIdx: 0, sessionIdx: 17 },
+    { clientIdx: 0, sessionIdx: 20 },
+    { clientIdx: 0, sessionIdx: 24 },
 
-    // Lucas (1) — pas de chevauchement entre ses réservations
+    // Lucas (1)
     { clientIdx: 1, sessionIdx: 1 },
     { clientIdx: 1, sessionIdx: 2 },
     { clientIdx: 1, sessionIdx: 4 },
     { clientIdx: 1, sessionIdx: 6 },
     { clientIdx: 1, sessionIdx: 11 },
-    { clientIdx: 1, sessionIdx: 14 },
+    { clientIdx: 1, sessionIdx: 15 },
+    { clientIdx: 1, sessionIdx: 18 },
+    { clientIdx: 1, sessionIdx: 21 },
+    { clientIdx: 1, sessionIdx: 25 },
 
     // Camille (2)
     { clientIdx: 2, sessionIdx: 0 },
@@ -167,6 +210,9 @@ async function main() {
     { clientIdx: 2, sessionIdx: 7 },
     { clientIdx: 2, sessionIdx: 8 },
     { clientIdx: 2, sessionIdx: 12 },
+    { clientIdx: 2, sessionIdx: 15 },
+    { clientIdx: 2, sessionIdx: 19 },
+    { clientIdx: 2, sessionIdx: 22 },
 
     // Hugo (3)
     { clientIdx: 3, sessionIdx: 1 },
@@ -174,7 +220,10 @@ async function main() {
     { clientIdx: 3, sessionIdx: 4 },
     { clientIdx: 3, sessionIdx: 5 },
     { clientIdx: 3, sessionIdx: 9 },
-    { clientIdx: 3, sessionIdx: 13 },
+    { clientIdx: 3, sessionIdx: 14 },
+    { clientIdx: 3, sessionIdx: 17 },
+    { clientIdx: 3, sessionIdx: 23 },
+    { clientIdx: 3, sessionIdx: 25 },
 
     // Emma (4)
     { clientIdx: 4, sessionIdx: 0 },
@@ -183,7 +232,11 @@ async function main() {
     { clientIdx: 4, sessionIdx: 8 },
     { clientIdx: 4, sessionIdx: 9 },
     { clientIdx: 4, sessionIdx: 10 },
-    { clientIdx: 4, sessionIdx: 14 },
+    { clientIdx: 4, sessionIdx: 13 },
+    { clientIdx: 4, sessionIdx: 16 },
+    { clientIdx: 4, sessionIdx: 19 },
+    { clientIdx: 4, sessionIdx: 22 },
+    { clientIdx: 4, sessionIdx: 24 },
 
     // Léa (5)
     { clientIdx: 5, sessionIdx: 1 },
@@ -191,6 +244,11 @@ async function main() {
     { clientIdx: 5, sessionIdx: 7 },
     { clientIdx: 5, sessionIdx: 9 },
     { clientIdx: 5, sessionIdx: 11 },
+    { clientIdx: 5, sessionIdx: 13 },
+    { clientIdx: 5, sessionIdx: 16 },
+    { clientIdx: 5, sessionIdx: 18 },
+    { clientIdx: 5, sessionIdx: 20 },
+    { clientIdx: 5, sessionIdx: 24 },
 
     // Noah (6)
     { clientIdx: 6, sessionIdx: 2 },
@@ -199,6 +257,10 @@ async function main() {
     { clientIdx: 6, sessionIdx: 8 },
     { clientIdx: 6, sessionIdx: 10 },
     { clientIdx: 6, sessionIdx: 12 },
+    { clientIdx: 6, sessionIdx: 15 },
+    { clientIdx: 6, sessionIdx: 19 },
+    { clientIdx: 6, sessionIdx: 21 },
+    { clientIdx: 6, sessionIdx: 23 },
 
     // 1 réservation annulée
     { clientIdx: 5, sessionIdx: 0, status: "CANCELLED" },
