@@ -4,6 +4,13 @@ export interface JwtPayload {
   coachId?: number;
 }
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 declare global {
   namespace Express {
     interface Request {

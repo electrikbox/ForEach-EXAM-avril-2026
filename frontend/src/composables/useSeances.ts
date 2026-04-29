@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchSeances,
+  fetchAllSeances,
   fetchMySeances,
   createSeance,
   updateSeance,
@@ -10,13 +11,28 @@ import {
 import type { CreateSessionRequest } from "../types";
 
 /**
- * Composable pour récupérer toutes les séances disponibles.
- * @returns Query avec la liste des séances
+ * Composable pour récupérer les séances avec pagination, recherche et filtre par date.
+ * La queryKey inclut tous les paramètres pour un cache granulaire.
+ * @param page - Numéro de page (1-indexed)
+ * @param search - Recherche sur le titre (optionnel)
+ * @param date - Filtrer par date YYYY-MM-DD (optionnel)
+ * @returns Query avec l'objet paginé (data, total, page, totalPages)
  */
-export function useSeances() {
+export function useSeances(page = 1, search?: string, date?: string) {
   return useQuery({
-    queryKey: ["seances"],
-    queryFn: fetchSeances,
+    queryKey: ["seances", page, search, date],
+    queryFn: () => fetchSeances(page, search, date),
+  });
+}
+
+/**
+ * Composable pour récupérer toutes les séances sans pagination (admin).
+ * @returns Query avec le tableau complet des séances
+ */
+export function useAllSeances() {
+  return useQuery({
+    queryKey: ["seances", "all"],
+    queryFn: fetchAllSeances,
   });
 }
 

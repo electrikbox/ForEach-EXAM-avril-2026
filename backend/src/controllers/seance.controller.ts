@@ -2,16 +2,20 @@ import { Request, Response } from "express";
 import * as seanceService from "../services/seance.service";
 
 /**
- * Récupère toutes les séances.
- * Si l'utilisateur est coach, filtre sur ses propres séances.
- * @param req - Requête Express avec req.user
+ * Récupère les séances avec pagination offset/limit.
+ * Accepte ?page=N et ?limit=N en query params.
+ * @param req - Requête Express avec query params page et limit
  * @param res - Réponse Express
- * @returns 200 avec la liste des séances
+ * @returns 200 avec { data, total, page, totalPages }
  */
 export async function getAll(req: Request, res: Response) {
   try {
-    const sessions = await seanceService.findAll();
-    res.json(sessions);
+    const page = req.query.page ? Number(req.query.page) : undefined;
+    const limit = req.query.limit ? Number(req.query.limit) : undefined;
+    const search = req.query.search as string | undefined;
+    const date = req.query.date as string | undefined;
+    const result = await seanceService.findAll(page, limit, search, date);
+    res.json(result);
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }

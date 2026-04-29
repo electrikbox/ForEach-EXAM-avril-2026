@@ -49,7 +49,7 @@ export default function Logo({ fontSize = 20, accent = "#E63946" }: Readonly<Log
         width={W}
         height={H}
         viewBox={`0 0 ${W} ${H}`}
-        style={{ display: "block", overflow: "visible" }}
+        style={{ display: "block", overflow: "visible", transform: "rotate(90deg)" }}
       >
         {centers.map((cy, i) => chevron(cy, opacities[i]))}
       </svg>
