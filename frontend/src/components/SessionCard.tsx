@@ -43,7 +43,7 @@ export default function SessionCard({ session, reservations, onDetail }: Readonl
     : isFull ? "Complet" : isPast ? "Séance passée" : hasConflict ? "Conflit horaire" : "Réserver";
 
   return (
-    <article className="card-lift flex flex-col h-full overflow-hidden">
+    <article className="card-lift flex flex-col h-60 overflow-hidden">
       <button
         type="button"
         className="p-5 pb-0 text-left cursor-pointer flex-1"
