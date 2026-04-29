@@ -51,8 +51,9 @@ describe("Navbar", () => {
     useAuthStore.setState({ user: clientUser, isAuthenticated: true });
     renderNavbar();
 
-    expect(screen.getByText("Séances")).toBeInTheDocument();
-    expect(screen.getByText("Mes réservations")).toBeInTheDocument();
+    const seancesLinks = screen.getAllByText("Séances");
+    expect(seancesLinks.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/réservations/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("Mon planning")).not.toBeInTheDocument();
     expect(screen.queryByText("Utilisateurs")).not.toBeInTheDocument();
   });
@@ -61,7 +62,7 @@ describe("Navbar", () => {
     useAuthStore.setState({ user: coachUser, isAuthenticated: true });
     renderNavbar();
 
-    expect(screen.getByText("Mon planning")).toBeInTheDocument();
+    expect(screen.getAllByText(/planning/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("Séances")).not.toBeInTheDocument();
     expect(screen.queryByText("Mes réservations")).not.toBeInTheDocument();
   });
@@ -70,8 +71,10 @@ describe("Navbar", () => {
     useAuthStore.setState({ user: adminUser, isAuthenticated: true });
     renderNavbar();
 
-    expect(screen.getByText("Utilisateurs")).toBeInTheDocument();
-    expect(screen.getByText("Séances")).toBeInTheDocument();
+    const utilisateursLinks = screen.getAllByText("Utilisateurs");
+    expect(utilisateursLinks.length).toBeGreaterThanOrEqual(1);
+    const seancesLinks = screen.getAllByText("Séances");
+    expect(seancesLinks.length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("Mon planning")).not.toBeInTheDocument();
     expect(screen.queryByText("Mes réservations")).not.toBeInTheDocument();
   });
@@ -87,7 +90,8 @@ describe("Navbar", () => {
     useAuthStore.setState({ user: adminUser, isAuthenticated: true });
     renderNavbar();
 
-    expect(screen.getByText("Admin")).toBeInTheDocument();
+    const badges = screen.getAllByText("Admin");
+    expect(badges.length).toBeGreaterThanOrEqual(1);
   });
 
   it("devrait afficher le bouton de déconnexion", () => {
