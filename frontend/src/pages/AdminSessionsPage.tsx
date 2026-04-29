@@ -75,7 +75,7 @@ export default function AdminSessionsPage() {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => setDeleteTarget({ id: s.id, title: s.title })}
-                    className="text-dark-300 hover:text-danger transition-colors cursor-pointer p-1 rounded-sm"
+                    className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-danger hover:text-danger hover:bg-red-50 transition-colors cursor-pointer"
                   >
                     <FiTrash2 size={16} />
                   </button>

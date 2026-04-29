@@ -1,6 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useMyReservations, useCancelReservation } from "../composables/useReservations";
 import { formatDate } from "../utils/date";
+import { FiTrash2 } from "react-icons/fi";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 /**
  * Page "Mes réservations" du client.
@@ -10,6 +12,12 @@ import { formatDate } from "../utils/date";
 export default function MyReservationsPage() {
   const { data: reservations, isLoading } = useMyReservations();
   const cancel = useCancelReservation();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; title: string } | null>(null);
+
+  const handleCancel = () => {
+    if (!deleteTarget) return;
+    cancel.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+  };
 
   const confirmed = useMemo(() => {
     if (!reservations) return [];
@@ -49,11 +57,11 @@ export default function MyReservationsPage() {
                 Confirmée
               </span>
               <button
-                onClick={() => cancel.mutate(r.id)}
+                onClick={() => setDeleteTarget({ id: r.id, title: r.session.title })}
                 disabled={cancel.isPending}
-                className="text-sm text-dark-400 hover:text-danger transition-colors cursor-pointer"
+                className="p-1.5 rounded-sm border border-dark-200 text-dark-400 hover:border-danger hover:text-danger hover:bg-red-50 transition-colors cursor-pointer"
               >
-                Annuler
+                <FiTrash2 size={16} />
               </button>
             </div>
           </div>
@@ -65,6 +73,16 @@ export default function MyReservationsPage() {
           Aucune réservation
         </p>
       )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onConfirm={handleCancel}
+        onCancel={() => setDeleteTarget(null)}
+        title="Annuler la réservation"
+        description={`Êtes-vous sûr de vouloir annuler votre réservation pour « ${deleteTarget?.title} » ?`}
+        confirmLabel="Annuler la réservation"
+        isPending={cancel.isPending}
+      />
     </div>
   );
 }
