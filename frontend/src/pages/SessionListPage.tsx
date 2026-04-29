@@ -29,7 +29,7 @@ export default function SessionListPage() {
     for (const s of allSessions) {
       dates.add(s.dateTime.split("T")[0]);
     }
-    return Array.from(dates).sort();
+    return Array.from(dates).sort((a, b) => a.localeCompare(b));
   }, [allSessions]);
 
   /**
@@ -66,11 +66,18 @@ export default function SessionListPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-heading font-bold text-dark-800">
-          Séances disponibles
-        </h1>
-        <div className="flex items-center gap-3">
+      <div className="mb-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-heading font-bold text-dark-800">
+            Séances disponibles
+          </h1>
+          {result && (
+            <span className="text-sm text-dark-400 hidden sm:block">
+              Page {result.page}/{result.totalPages} · {result.total} séance{result.total > 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
           <select
             value={dateFilter}
             onChange={(e) => handleDateFilter(e.target.value)}
@@ -86,7 +93,7 @@ export default function SessionListPage() {
             placeholder="Recherche..."
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-48 px-3 py-2 rounded-lg border border-dark-200 text-sm focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 outline-none"
+            className="flex-1 sm:w-48 px-3 py-2 rounded-lg border border-dark-200 text-sm focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 outline-none"
           />
         </div>
       </div>

@@ -12,7 +12,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-[#fafaf9]">
       <Navbar />
-      <main key={location.pathname} className="max-w-6xl mx-auto px-4 sm:px-6 py-6 animate-enter">
+      <main key={location.pathname} className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-20 sm:pb-6 animate-enter">
         <Outlet />
       </main>
     </div>
