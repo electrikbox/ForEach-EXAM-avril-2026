@@ -2,13 +2,6 @@ import api from "./axios";
 import type { Session, CreateSessionRequest, Participant, PaginatedResponse } from "../types";
 
 /**
- * Récupère une page de séances avec pagination, recherche et filtres.
- * @param page - Numéro de page (1-indexed, défaut 1)
- * @param search - Recherche sur le titre (optionnel)
- * @param coachId - Filtrer par coach (optionnel)
- * @returns Objet paginé avec data, total, page, totalPages
- */
-/**
  * Récupère une page de séances avec pagination, recherche et filtre par date.
  * @param page - Numéro de page (1-indexed, défaut 1)
  * @param search - Recherche sur le titre (optionnel)
@@ -38,16 +31,6 @@ export async function fetchAllSeances(): Promise<Session[]> {
  */
 export async function fetchMySeances(): Promise<Session[]> {
   const response = await api.get<Session[]>("/seances/me");
-  return response.data;
-}
-
-/**
- * Récupère le détail d'une séance par son ID.
- * @param id - ID de la séance
- * @returns La séance trouvée
- */
-export async function fetchSeanceById(id: number): Promise<Session> {
-  const response = await api.get<Session>(`/seances/${id}`);
   return response.data;
 }
 

@@ -12,7 +12,7 @@ const config: Config = {
   testMatch: ["**/__tests__/integration/**/*.test.ts"],
   moduleFileExtensions: ["ts", "js", "json"],
   clearMocks: true,
-  setupFiles: ["dotenv/config"],
+  setupFiles: ["<rootDir>/../jest.env-setup.ts"],
 };
 
 export default config;
