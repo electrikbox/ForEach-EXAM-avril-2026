@@ -11,16 +11,6 @@ export async function fetchUsers(): Promise<User[]> {
 }
 
 /**
- * Récupère un utilisateur par son ID (admin only).
- * @param id - ID de l'utilisateur
- * @returns L'utilisateur trouvé
- */
-export async function fetchUserById(id: number): Promise<User> {
-  const response = await api.get<User>(`/users/${id}`);
-  return response.data;
-}
-
-/**
  * Met à jour un utilisateur existant (admin only).
  * @param id - ID de l'utilisateur à modifier
  * @param data - Champs à mettre à jour
