@@ -95,3 +95,36 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
+export type FilterStatus = "ALL" | "CONFIRMED" | "CANCELLED";
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  isPending?: boolean;
+}
+
+export interface SessionFormProps {
+  onClose: () => void;
+  session?: Session;
+}
+
+export interface LogoProps {
+  fontSize?: number;
+  accent?: string;
+}
+
+export interface SessionDetailModalProps {
+  session: Session;
+  onClose: () => void;
+}
+
+export interface SessionCardProps {
+  session: Session;
+  reservations?: Reservation[];
+  onDetail: (session: Session) => void;
+}
+

@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { useCreateSeance, useUpdateSeance } from "../composables/useSeances";
-import type { Session } from "../types";
-
-interface SessionFormProps {
-  onClose: () => void;
-  session?: Session;
-}
+import type { SessionFormProps } from "../types";
 
 /**
  * Modal de création ou d'édition d'une séance (coach).

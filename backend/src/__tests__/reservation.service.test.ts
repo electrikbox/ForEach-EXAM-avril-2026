@@ -1,8 +1,7 @@
-import type { Session, Reservation } from "@prisma/client";
+import type { Reservation, Session } from "@prisma/client";
+import type { SessionWithCount } from "../types";
 import prismaMock from "../__mocks__/prisma";
 import * as reservationService from "../services/reservation.service";
-
-type SessionWithCount = Session & { _count: { reservations: number } };
 
 const futureDate = new Date(Date.now() + 86400000);
 

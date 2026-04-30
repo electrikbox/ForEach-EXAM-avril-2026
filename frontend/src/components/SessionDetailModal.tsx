@@ -1,11 +1,6 @@
 import { formatDate } from "../utils/date";
 import { getSessionImage } from "../utils/sessionImage";
-import type { Session } from "../types";
-
-interface SessionDetailModalProps {
-  session: Session;
-  onClose: () => void;
-}
+import type { SessionDetailModalProps } from "../types";
 
 /**
  * Modal affichant les détails complets d'une séance.

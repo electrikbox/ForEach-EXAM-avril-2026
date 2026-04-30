@@ -2,9 +2,7 @@ import { useMemo, useState } from "react";
 import { useMyReservations, useCancelReservation, useCreateReservation } from "../composables/useReservations";
 import { formatDate } from "../utils/date";
 import ConfirmDialog from "../components/ConfirmDialog";
-import type { Reservation } from "../types";
-
-type FilterStatus = "ALL" | "CONFIRMED" | "CANCELLED";
+import type { Reservation, FilterStatus } from "../types";
 
 /**
  * Page "Mes réservations" du client.

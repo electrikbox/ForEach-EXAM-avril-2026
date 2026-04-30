@@ -1,11 +1,7 @@
 import type { Session, Reservation, AppUser } from "@prisma/client";
+import type { SessionWithCount } from "../types";
 import prismaMock from "../__mocks__/prisma";
 import * as seanceService from "../services/seance.service";
-
-type SessionWithCount = Session & {
-  _count: { reservations: number };
-  coach?: { appUser: { firstName: string; lastName: string } };
-};
 
 const baseSession: Session = {
   id: 1,

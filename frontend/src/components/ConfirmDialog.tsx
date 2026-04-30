@@ -1,14 +1,5 @@
 import { AlertDialog } from "radix-ui";
-
-interface ConfirmDialogProps {
-  open: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-  title: string;
-  description: string;
-  confirmLabel?: string;
-  isPending?: boolean;
-}
+import type { ConfirmDialogProps } from "../types";
 
 /**
  * Modal de confirmation réutilisable basée sur Radix AlertDialog.

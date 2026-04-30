@@ -1,13 +1,7 @@
 import { useCreateReservation, useCancelReservation } from "../composables/useReservations";
 import { FiX } from "react-icons/fi";
 import { formatDate } from "../utils/date";
-import type { Session, Reservation } from "../types";
-
-interface SessionCardProps {
-  session: Session;
-  reservations?: Reservation[];
-  onDetail: (session: Session) => void;
-}
+import type { SessionCardProps } from "../types";
 
 /**
  * Card affichant une séance avec ses infos et un bouton de réservation.

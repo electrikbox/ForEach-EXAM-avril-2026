@@ -1,10 +1,9 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import type { Role, AppUser, Coach } from "@prisma/client";
+import type { Role, AppUser } from "@prisma/client";
+import type { AppUserWithRoleAndCoach } from "../types";
 import prismaMock from "../__mocks__/prisma";
 import * as authService from "../services/auth.service";
-
-type AppUserWithRoleAndCoach = AppUser & { role: Role; coach: Coach | null };
 
 const mockRole: Role = { id: 1, name: "CLIENT" };
 

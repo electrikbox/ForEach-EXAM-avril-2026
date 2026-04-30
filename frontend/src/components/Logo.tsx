@@ -1,7 +1,4 @@
-interface LogoProps {
-  fontSize?: number;
-  accent?: string;
-}
+import type { LogoProps } from "../types";
 
 /**
  * Logo Sportify Pro — Fading Triple.
